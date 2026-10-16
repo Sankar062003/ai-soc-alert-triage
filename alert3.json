@@ -1,0 +1,93 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.10.14",
+  "_id": "a49HOaEBnFMtqFCQEmu8",
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "10.96.209.42",
+      "name": "win11-host",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "originalFileName": "sdbinst.exe",
+          "image": "C:\\Windows\\System32\\sdbinst.exe",
+          "product": "Microsoft® Windows® Operating System",
+          "parentProcessGuid": "{83e9db35-4864-6aca-d100-000000007302}",
+          "description": "Application Compatibility Database Installer",
+          "logonGuid": "{83e9db35-4859-6aca-e703-000000000000}",
+          "parentCommandLine": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc",
+          "processGuid": "{83e9db35-2112-6acf-952d-000000007302}",
+          "logonId": "0x3e7",
+          "parentProcessId": "12348",
+          "processId": "15552",
+          "currentDirectory": "C:\\WINDOWS\\system32\\",
+          "utcTime": "2026-10-14 06:28:34.985",
+          "hashes": "MD5=B34CFD773A21FB2EC43106A2E94EDCBF,SHA256=55260584873B55362BA6FDA4F681BCF445A1EC1471E6FC322517BC5A063B00A6,IMPHASH=1B6EE3C1899EA90A8A3811555E1DA64E",
+          "parentImage": "C:\\Windows\\System32\\svchost.exe",
+          "company": "Microsoft Corporation",
+          "commandLine": "C:\\WINDOWS\\System32\\sdbinst.exe -m -bg",
+          "integrityLevel": "System",
+          "fileVersion": "10.0.26100.9549 (WinBuild.160101.0800)",
+          "user": "sankar\\sanka",
+          "terminalSessionId": "0",
+          "parentUser": "sankar\\sanka"
+        },
+        "system": {
+          "eventID": "1",
+          "keywords": "0x8000000000000000",
+          "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+          "level": "4",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "opcode": "0",
+          "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-10-14 06:28:34.985\r\nProcessGuid: {83e9db35-2112-6acf-952d-000000007302}\r\nProcessId: 15552\r\nImage: C:\\Windows\\System32\\sdbinst.exe\r\nFileVersion: 10.0.26100.9549 (WinBuild.160101.0800)\r\nDescription: Application Compatibility Database Installer\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: sdbinst.exe\r\nCommandLine: C:\\WINDOWS\\System32\\sdbinst.exe -m -bg\r\nCurrentDirectory: C:\\WINDOWS\\system32\\\r\nUser: NT AUTHORITY\\SYSTEM\r\nLogonGuid: {83e9db35-4859-6aca-e703-000000000000}\r\nLogonId: 0x3E7\r\nTerminalSessionId: 0\r\nIntegrityLevel: System\r\nHashes: MD5=B34CFD773A21FB2EC43106A2E94EDCBF,SHA256=55260584873B55362BA6FDA4F681BCF445A1EC1471E6FC322517BC5A063B00A6,IMPHASH=1B6EE3C1899EA90A8A3811555E1DA64E\r\nParentProcessGuid: {83e9db35-4864-6aca-d100-000000007302}\r\nParentProcessId: 12348\r\nParentImage: C:\\Windows\\System32\\svchost.exe\r\nParentCommandLine: C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc\r\nParentUser: NT AUTHORITY\\SYSTEM\"",
+          "version": "5",
+          "systemTime": "2026-10-14T06:28:35.0018097Z",
+          "eventRecordID": "1983",
+          "threadID": "15888",
+          "computer": "sankar",
+          "task": "1",
+          "processID": "6136",
+          "severityValue": "INFORMATION",
+          "providerName": "Microsoft-Windows-Sysmon"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": true,
+      "level": 12,
+      "description": "Application Compatibility Database launched",
+      "groups": [
+        "sysmon",
+        "sysmon_eid1_detections",
+        "windows"
+      ],
+      "mitre": {
+        "technique": [
+          "Application Shimming"
+        ],
+        "id": [
+          "T1546.011"
+        ],
+        "tactic": [
+          "Privilege Escalation",
+          "Persistence"
+        ]
+      },
+      "id": "92058"
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1791962310.491239",
+    "timestamp": "2026-10-14T07:18:30.250+0000"
+  }
+}

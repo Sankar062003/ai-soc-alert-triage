@@ -1,0 +1,20 @@
+<!--
+  Custom Wazuh Detection Rule
+  Purpose: Detect scheduled task creation via schtasks.exe — a common
+  persistence technique (MITRE ATT&CK T1053.005).
+  Background: Sysmon correctly logged schtasks.exe /create activity,
+  but no default Wazuh rule alerted on it — a detection gap identified
+  during Lab 1. This rule closes that gap.
+  Tested and confirmed firing: see /reports and /incident-report-lab2.md
+-->
+<group name="local,sysmon,">
+  <rule id="100100" level="8">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>Scheduled task created via schtasks.exe (possible persistence)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+</group>

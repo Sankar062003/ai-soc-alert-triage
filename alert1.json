@@ -1,0 +1,95 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.10.14",
+  "_id": "CCTyOKEB9vWrlnypaDTM",
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "10.96.209.42",
+      "name": "win11-host",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh-server"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "originalFileName": "net.exe",
+          "image": "C:\\Windows\\System32\\net.exe",
+          "product": "Microsoft® Windows® Operating System",
+          "parentProcessGuid": "{83e9db35-1556-6acf-102c-000000007302}",
+          "description": "Net Command",
+          "logonGuid": "{83e9db35-485a-6aca-5f21-040000000000}",
+          "parentCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\"",
+          "processGuid": "{83e9db35-1720-6acf-4d2c-000000007302}",
+          "logonId": "0x4215f",
+          "parentProcessId": "16296",
+          "processId": "22108",
+          "currentDirectory": "C:\\WINDOWS\\system32\\",
+          "utcTime": "2026-10-14 05:46:08.183",
+          "hashes": "MD5=8A1E71312BD2AAE202652113049CDBD1,SHA256=BB3E638C8B5B6EF80847E364AEEF2796CAD25D3539CF9B41D3820FA48943E777,IMPHASH=EF46B86C2346DA0A991DE4B78AAF4E75",
+          "parentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "company": "Microsoft Corporation",
+          "commandLine": "\"C:\\WINDOWS\\system32\\net.exe\" user",
+          "integrityLevel": "Medium",
+          "fileVersion": "10.0.26100.7019 (WinBuild.160101.0800)",
+          "user": "sankar\\sanka",
+          "terminalSessionId": "1",
+          "parentUser": "sankar\\sanka"
+        },
+        "system": {
+          "eventID": "1",
+          "keywords": "0x8000000000000000",
+          "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+          "level": "4",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "opcode": "0",
+          "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-10-14 05:46:08.183\r\nProcessGuid: {83e9db35-1720-6acf-4d2c-000000007302}\r\nProcessId: 22108\r\nImage: C:\\Windows\\System32\\net.exe\r\nFileVersion: 10.0.26100.7019 (WinBuild.160101.0800)\r\nDescription: Net Command\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: net.exe\r\nCommandLine: \"C:\\WINDOWS\\system32\\net.exe\" user\r\nCurrentDirectory: C:\\WINDOWS\\system32\\\r\nUser: LABPC\\labuser\r\nLogonGuid: {83e9db35-485a-6aca-5f21-040000000000}\r\nLogonId: 0x4215F\r\nTerminalSessionId: 1\r\nIntegrityLevel: Medium\r\nHashes: MD5=8A1E71312BD2AAE202652113049CDBD1,SHA256=BB3E638C8B5B6EF80847E364AEEF2796CAD25D3539CF9B41D3820FA48943E777,IMPHASH=EF46B86C2346DA0A991DE4B78AAF4E75\r\nParentProcessGuid: {83e9db35-1556-6acf-102c-000000007302}\r\nParentProcessId: 16296\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" \r\nParentUser: LABPC\\labuser\"",
+          "version": "5",
+          "systemTime": "2026-10-14T05:46:08.1964476Z",
+          "eventRecordID": "1450",
+          "threadID": "15888",
+          "computer": "sankar",
+          "task": "1",
+          "processID": "6136",
+          "severityValue": "INFORMATION",
+          "providerName": "Microsoft-Windows-Sysmon"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": false,
+      "level": 3,
+      "description": "Discovery activity spawned via powershell execution",
+      "groups": [
+        "sysmon",
+        "sysmon_eid1_detections",
+        "windows"
+      ],
+      "mitre": {
+        "technique": [
+          "Account Discovery",
+          "PowerShell"
+        ],
+        "id": [
+          "T1087",
+          "T1059.001"
+        ],
+        "tactic": [
+          "Discovery",
+          "Execution"
+        ]
+      },
+      "id": "92033"
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1791956769.460373",
+    "timestamp": "2026-10-14T05:46:09.225+0000"
+  }
+}
