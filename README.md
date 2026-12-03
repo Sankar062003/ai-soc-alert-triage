@@ -1,71 +1,93 @@
-# AI-Augmented SOC Alert Triage & Incident Investigation
+# AI-Augmented & Autonomous SOC Alert Triage Platform
 
-A home-lab SOC platform built on **Wazuh SIEM + Sysmon + a local LLM**, where **code decides the verdict, AI explains it, and a human analyst makes the final call.** Includes a fully investigated, real simulated attack — reconnaissance, SSH brute-force, successful breach, and post-compromise activity — with a complete incident report.
+A home-lab SOC platform built on **Wazuh SIEM (`v4.14.8`) + Sysmon + Autonomous AI Agents** that evolves from deterministic local alert triage (`triage.py` + Ollama) into a **real-time tool-calling SOC Investigator (`soc_agent.py` + Gemini + AbuseIPDB + Cross-Project Phishing IOCs)**. Includes a fully investigated multi-stage external attack chain and a custom Wazuh detection rule written to close a real Sysmon persistence gap.
 
-> Lab environment. All attacks were simulated against systems I own, on an isolated private network, with no real victims involved.
+> **Lab environment:** All attacks were simulated against systems I own on an isolated private network, with no real victims involved.
 
-## What's in this repo
+---
 
-| File | What it is |
-|---|---|
-| `triage.py` | Reads a real Wazuh alert, applies deterministic rules to decide a verdict, asks a local LLM (Llama 3.2 via Ollama) to explain it, and records the analyst's final decision |
-| `alert1.json`, `alert3.json` | Real, sanitized Wazuh alerts used to test the triage tool |
-| `reports/` | Generated triage reports, including the AI's reasoning and my final analyst decision |
-| `incident-report-lab2.md` | Full investigation of a simulated external attack: recon → brute force → successful breach → post-compromise discovery |
-| `detection-rules/schtasks-persistence-rule.xml` | A custom Wazuh rule I wrote after finding a real detection gap |
-| `learning-log.md` | Running notes from building this, including what confused me and how I resolved it |
+## What's in This Repo
 
-## How the triage tool works
+| File / Folder | What It Is |
+| :--- | :--- |
+| **`soc_agent.py`** | **Real-Time Autonomous SOC Agent:** Streams live high-severity alerts (`rule.level >= 7`) from Wazuh's `alerts.json` over SSH, invokes threat-intel tools, maps MITRE ATT&CK, and generates live SOAR incident reports (`reports/live_alert_*.md`). |
+| **`soc_tools.py`** | **Agent Threat-Intel Tools:** Queries **AbuseIPDB API v2** for external IP reputation (filtering out RFC1918 private IPs) and cross-correlates indicators against IOCs exported by my [Phishing Investigation Lab](https://github.com). |
+| **`triage.py`** | **Offline Deterministic Baseline:** Reads sanitized Wazuh alerts (`alert1.json`, `alert3.json`), applies deterministic checks to decide a verdict, uses a local LLM (`Llama 3.2 3B` via Ollama) to explain it, and records the analyst's final decision. |
+| **`detection-rules/schtasks-persistence-rule.xml`** | Custom Wazuh rule engineered after discovering a real detection gap for scheduled task persistence (`schtasks.exe /create`, MITRE `T1053.005`). |
+| **`incident-report-lab2.md`** | Full investigation of a simulated external attack: reconnaissance → SSH brute force → successful breach → post-compromise discovery. |
+| **`reports/`** | Generated Markdown triage reports from both offline tests (`alert1_triage.md`, `alert3_triage.md`) and live SIEM streaming (`live_alert_*.md`). |
+| **`learning-log.md`** | Engineering notes documenting false-positive/false-negative failure modes and iterative fixes. |
 
+---
+
+## Architecture: Two-Tier Triage Workflow
+
+### Mode 1: Real-Time Autonomous SOC Agent (`soc_agent.py`)
 ```text
-Wazuh alert (real SIEM data)
-        ↓
-Code extracts evidence (process, parent, user, MITRE tags)
-        ↓
-Code decides the verdict (deterministic checks — not the AI)
-        ↓
-Local LLM explains the verdict + suggests investigation steps
-        ↓
-Human analyst records the final decision
-        ↓
-Markdown report saved
+Live Wazuh SIEM (/var/ossec/logs/alerts/alerts.json)
+    └──> Real-Time SSH Streamer (Paramiko)
+            └──> Filter: High-Severity Alerts (rule.level >= 7)
+                    └──> Autonomous SOC Analyst Agent (gemini-3.5-flash-lite)
+                            ├──> Tool 1: Live IP Reputation (AbuseIPDB API v2)
+                            ├──> Tool 2: Cross-Project Phishing IOC Correlation (*_iocs.json)
+                            ├──> MITRE ATT&CK Mapping & SOAR Containment Recommendation
+                            └──> Saved Report: reports/live_alert_<id>.md
 ```
 
-**Why code decides and not the AI:** early versions let the LLM decide the verdict directly. It produced a false positive on a benign alert (inventing "suspicious" evidence that wasn't there) and, after a stricter prompt, a false negative on a real attack pattern. Moving the verdict into deterministic code — and using the LLM only to explain and suggest next steps — fixed both. Full before/after comparison is in the commit history and `learning-log.md`.
+### Mode 2: Offline Deterministic Baseline (`triage.py`)
+```text
+Wazuh Alert JSON ─> Deterministic Rule Verdict ─> Local LLM Explanation (Ollama) ─> Human Analyst Decision ─> Markdown Report
+```
 
-## Real finding: a custom detection rule
+**Engineering Takeaway (Deterministic + Tool-Grounded AI):** Early versions let a small local LLM guess verdicts directly, causing both false positives (invented evidence) and false negatives. Separating deterministic rules from AI reasoning—and grounding the live agent with real threat-intelligence APIs (**AbuseIPDB** + local **Phishing IOC feeds**)—eliminates hallucinations while automating Tier-1/Tier-2 enrichment.
 
-While testing persistence techniques (`schtasks.exe /create`), I found that **Sysmon correctly logged the activity, but no Wazuh rule alerted on it** — a real detection gap. I wrote and tested a custom rule (`detection-rules/schtasks-persistence-rule.xml`) that closes it, confirmed firing against a live test, and mapped it to MITRE ATT&CK **T1053.005**.
+---
 
-## Real finding: a complete attacker chain
+## Real Lab Findings
 
-Using a second device on an isolated network as an external attacker, I ran a full attack simulation against the lab's Wazuh server:
+### 1. Detection Engineering: Closing a Scheduled Task Persistence Gap
+While testing Windows persistence techniques (`schtasks.exe /create`), Sysmon logged the process creation event (`Event ID 1`), but no default Wazuh rule fired—a real detection gap. I wrote and validated a custom rule (`detection-rules/schtasks-persistence-rule.xml`) mapped to **MITRE ATT&CK `T1053.005`** and confirmed it triggered on a live test.
 
-1. **Reconnaissance** (`nmap` ping sweep + port scan) — **not detected**, since host-based SIEM has no visibility into network-level scanning
-2. **SSH brute-force** (17 failed logins) — detected, MITRE T1110
-3. **Successful breach** — detected, MITRE T1078 (logged at a *lower* severity than the failed attempts that preceded it — a real finding on how severity alone can mislead triage)
-4. **Post-compromise discovery** (`whoami`, `id`, `/etc/passwd` enumeration, failed `sudo -l`) — manually observed and documented
-5. **Outcome:** no privilege escalation achieved
+### 2. Full Attacker Kill-Chain Investigation (`incident-report-lab2.md`)
+Using a second device on an isolated network as an external attacker against the lab's Wazuh server:
+* **Reconnaissance (`nmap` ping sweep & port scan):** Not detected (host-based SIEM lacks network-level visibility without an IDS like Suricata).
+* **SSH Brute-Force (17 failed logins):** Detected — **MITRE `T1110`**.
+* **Successful Breach:** Detected — **MITRE `T1078`** *(notably logged at a lower severity level than the failed attempts preceding it—demonstrating how alert severity alone can mislead triage)*.
+* **Post-Compromise Discovery (`whoami`, `id`, `/etc/passwd`, failed `sudo -l`):** Observed and documented; privilege escalation blocked.
 
-Full writeup, timeline, evidence, and remediation recommendations: [`incident-report-lab2.md`](./incident-report-lab2.md)
+---
 
-## Run it
+## Setup & Usage
 
-1. Install Python 3.10+ and [Ollama](https://ollama.com)
-2. `ollama pull llama3.2:3b`
-3. `pip install ollama`
-4. `python triage.py alert1.json alert3.json`
+### Option A: Run the Live Autonomous Wazuh Agent
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Create a `.env` file (ignored by Git via `.gitignore`):
+   ```env
+   GEMINI_API_KEY=your_google_ai_studio_key
+   ABUSEIPDB_API_KEY=your_abuseipdb_key
+   WAZUH_HOST=127.0.0.1
+   WAZUH_PORT=2222
+   WAZUH_USER=wazuh-user
+   WAZUH_PASS=your_wazuh_ssh_password
+   ```
+3. Start real-time SIEM alert streaming & AI triage:
+   ```bash
+   python soc_agent.py
+   ```
 
-Reports are saved to `reports/`.
+### Option B: Run the Offline Local LLM Baseline
+```bash
+ollama pull llama3.2:3b
+pip install ollama
+python triage.py alert1.json alert3.json
+```
 
-## Limitations
+---
 
-- Tested on a small number of real alerts, not a large labeled dataset — this is a proof of concept, not a measured detector
-- The local LLM, even with a strict prompt, occasionally produced imperfect reasoning (e.g. reversing which process launched which) — caught and corrected through iterative prompt tightening, documented in `learning-log.md`
-- Network-level reconnaissance (port scans) is currently invisible to this setup; closing that gap would require a network IDS like Suricata
-
-## Next steps
-
-- Add Suricata for network-level detection
-- Extract attacker source IPs into a dedicated searchable field via a custom decoder
-- Expand the alert test set and measure true/false positive rates systematically
+## Future Roadmap
+* **Suricata Network IDS Integration:** Close the network reconnaissance detection gap (`nmap` scans) and feed Suricata EVE JSON alerts into `soc_agent.py`.
+* **Automated Active Response Execution:** Connect human-approved SOAR containment actions directly to Wazuh's Active Response API.
+* **Web Analyst Workbench:** Wrap live alert streams, threat-intel scores, and SOAR approval buttons in a visual dashboard using Dyad.
